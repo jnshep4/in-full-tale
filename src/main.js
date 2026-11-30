@@ -23,11 +23,15 @@ try { storage = params.has('nosave') ? null : window.localStorage; } catch (e) {
 // ?at=region/room starts a fresh save in that room (used by the scripted playthroughs).
 // ?demo=N limits play to the first N regions and ends with a thank-you card. The choice is remembered
 // (so a home-screen icon made from a demo link stays a demo); ?demo=0 clears it.
+// A release build (tools/build-release.mjs) sets IFT_BUILD before this script runs and fixes the edition:
+// the full download ignores ?demo, the free demo is always the first two regions, and neither has the debug menu.
+const build = globalThis.IFT_BUILD || null;
 let demo = 0;
-try { if (params.has('demo')) { demo = +params.get('demo') || 0; if (storage) storage.setItem('inFullTale.demo', String(demo)); } else if (storage) demo = +storage.getItem('inFullTale.demo') || 0; } catch (e) { demo = +params.get('demo') || 0; }
+if (build) demo = build.demo || 0;
+else try { if (params.has('demo')) { demo = +params.get('demo') || 0; if (storage) storage.setItem('inFullTale.demo', String(demo)); } else if (storage) demo = +storage.getItem('inFullTale.demo') || 0; } catch (e) { demo = +params.get('demo') || 0; }
 const touch = wantsTouch(params);
 const game = new Game(canvas, { storage, ui, at: params.get('at'), title: params.has('title') || (!test && !params.has('at')), demo, touch });
-mountDebug(game, ui);
+if (!build) mountDebug(game, ui);
 const touchTick = touch ? mountTouch(game, document.getElementById('stage')) : null;
 // Leaving the tab or locking the phone pauses the game and silences it.
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!game.ui.open && !test) game.pauseMenu(); if (game.sfx.ctx) game.sfx.ctx.suspend(); } else if (game.sfx.ctx) game.sfx.ctx.resume(); });
@@ -50,8 +54,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-// Test and debugging hook.
-window.__ift = {
+// Test and debugging hook (development only).
+if (!build) window.__ift = {
   game,
   keys(list) { game.input.virtual = new Set(list || []); },
   step(n = 1, list) { if (list) this.keys(list); for (let i = 0; i < n; i++) game.update(DT); game.render(); return game.snapshot(); },

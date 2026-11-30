@@ -374,3 +374,11 @@ James asked for release prep ahead of a paid launch (working price $3).
 - LICENSE added: all rights reserved, with a standing permission to stream and post monetized videos. Copyright holder is James's legal name until he names an entity. No third-party code, fonts or assets exist, so no third-party notices are needed.
 - Public site: `.nojekyll` removed and `_config.yml` added so Pages excludes BRIEF.md, NOTES.md, tests, tools and package.json. The repo itself is still public, so these files remain readable on GitHub. Making the repo private, or moving the paid build off Pages, is James's call.
 - Tests: `npm test` passes. The Playwright playthroughs were not rerun (no Chromium in the session).
+
+## Release builds (2026-11-30, branch claude/in-full-tale-release)
+- `npm run build` writes `dist/in-full-tale-1.0.0.zip` (full game, for the paid download) and `dist/in-full-tale-demo-1.0.0.zip` (hub plus regions 1 and 2, for a free browser page on itch.io). Each is one self-contained index.html; the full zip adds README.txt and LICENSE.txt.
+- The full build opens straight from disk (no server). It ignores `?demo`, and neither build has the debug menu or the `__ift` test hook. `src/main.js` reads `window.IFT_BUILD`, which only the release builds set, so the development site behaves as before.
+- The demo leaves regions 3 to 10 out of the file entirely (tools/stub-regions.mjs keeps only their id, name and theme), so it can't be unlocked by editing the page.
+- `npm run test:release` builds both and runs tests/release.test.mjs: boots each build in Node against stubbed DOM and canvas, holds keys for about 40 seconds of play, checks the title card, the save, and that every demo gateway past region 2 is sealed. It does not draw anything, so open both zips in a real browser before launch.
+- Demo saves (on itch.io's site) don't carry over to the download (a local file), so a demo player who buys starts over.
+- Phones: the download is desktop only. A paid phone version would need an app-store build or a password-protected web build; for now phone players get the demo.
