@@ -365,3 +365,12 @@ One line per choice, newest last.
 
 - Goliath is placed mid-quest as region 5's boss. In the text, Goliath (1 Samuel 17) comes before the bride price (1 Samuel 18).
 - The captains other than Goliath, and their names, are invented.
+
+## Release prep (2026-11-30)
+
+James asked for release prep ahead of a paid launch (working price $3).
+
+- Font: added the missing `;` glyph (`02024`). The tip "A LIGHT STONE GLANCES OFF A SHIELD; A FULL ONE BREAKS THROUGH" showed a blank there. No other canvas string uses a character outside the font; verses and menus are HTML.
+- LICENSE added: all rights reserved, with a standing permission to stream and post monetized videos. Copyright holder is James's legal name until he names an entity. No third-party code, fonts or assets exist, so no third-party notices are needed.
+- Public site: `.nojekyll` removed and `_config.yml` added so Pages excludes BRIEF.md, NOTES.md, tests, tools and package.json. The repo itself is still public, so these files remain readable on GitHub. Making the repo private, or moving the paid build off Pages, is James's call.
+- Tests: `npm test` passes. The Playwright playthroughs were not rerun (no Chromium in the session).

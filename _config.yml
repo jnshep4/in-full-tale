@@ -1,0 +1,9 @@
+# GitHub Pages builds this branch with Jekyll only to keep internal files off
+# the public site. Everything the game needs is copied through unchanged.
+exclude:
+  - BRIEF.md
+  - NOTES.md
+  - tests
+  - tools
+  - package.json
+  - node_modules
